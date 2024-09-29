@@ -34,6 +34,8 @@ class HashyStepTable(Generic[K, V]):
 
     HASH_BASE = 31
 
+    DELETED = object()
+
     def __init__(self, sizes=None) -> None:
         """
         Initialise the Hash Table.
@@ -69,10 +71,12 @@ class HashyStepTable(Generic[K, V]):
         Used to determine the step size for our hash table.
 
         Complexity:
-        Best Case Complexity:
-        Worst Case Complexity:
+        Best Case Complexity: O(len(key)), as the method merely uses the hash1 function then does simple arithmatic and a return.
+        Worst Case Complexity: O(len(key)), as the method merely uses the hash1 function then does simple arithmatic and a return.
         """
-        raise NotImplementedError
+        val = self.hash(key)
+        stepsize = self.HASH_BASE - (val % self.HASH_BASE)
+        return stepsize
 
     @property
     def table_size(self) -> int:
@@ -93,14 +97,36 @@ class HashyStepTable(Generic[K, V]):
         FullError: When a table is full and cannot be inserted.
 
         Complexity:
-        Best Case Complexity:
-        Worst Case Complexity:
+        Best Case Complexity: O(1), under the scenario where the first position checked is empty / is the item being sought.
+        Worst Case Complexity: O(N * M), where N is the length of the array being checked under the assumption that every position is checked and the table has to be rehashed
+                                causing the whole table to need multiple checks, and where M stands for the amount of times the array needs to be rehashed.
         """
         # Initial position
         position = self.hash(key)
+        stepsize = self.hash2(key)
+        originalpos = position
 
-        # Custom logic to be implemented here
-        raise NotImplementedError
+        for _ in range(self.table_size):
+            if self.array[position] is None:
+                if is_insert:
+                    return position
+                else:
+                    raise KeyError(f"Key {key} does not exist")
+            
+            elif self.array[position] != self.DELETED and self.array[position][0] == key:
+                return position
+            
+            else:
+                position = (position + stepsize) % self.table_size
+
+            if position == originalpos:
+                break
+        
+        if is_insert:
+            self._rehash()
+            return self._hashy_probe(key, is_insert)
+        
+        raise KeyError(f"key {key} does not exist")
     
     def keys(self) -> list[K]:
         """
@@ -172,10 +198,13 @@ class HashyStepTable(Generic[K, V]):
         Deletes a (key, value) using lazy deletion
 
         Complexity:
-        Best Case Complexity:
-        Worst Case Complexity:
+        Best Case Complexity: O(1), where the item being deleted is found straight away by HashyProbe.
+        Worst Case Complexity: O(N), where the item being deleted either isn't in the hash function or was the last item checked, causing the whole list to be checked,
+                                    hence N is equal to the length of the array.
         """
-        raise NotImplementedError
+        pos = self._hashy_probe(key, False)
+        self.array[pos] = self.DELETED
+        self.count -= 1
 
     def is_empty(self) -> bool:
         return self.count == 0
@@ -188,10 +217,23 @@ class HashyStepTable(Generic[K, V]):
         Need to resize table and reinsert all values
 
         Complexity:
-        Best Case Complexity:
-        Worst Case Complexity:
+        Best Case Complexity: O(N) where N is the length of the new array.
+        Worst Case Complexity: O(N) where N is the length of the new array.
         """
-        raise NotImplementedError
+        oldarray = self.array
+        self.size_index += 1
+        
+        if self.size_index >= len(self.TABLE_SIZES):
+            return
+        
+        newsizeval = self.TABLE_SIZES[self.size_index]
+        self.array = ArrayR(newsizeval)
+        self.count = 0
+
+        for item in oldarray:
+            if item is not None and item is not self.DELETED:
+                key, value = item
+                self[key] = value
 
     def __str__(self) -> str:
         """

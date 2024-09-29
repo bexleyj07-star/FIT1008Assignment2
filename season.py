@@ -4,6 +4,10 @@ from data_structures.referential_array import ArrayR
 from dataclasses import dataclass
 from team import Team
 from typing import Generator, Union
+from data_structures import linked_list
+from algorithms import mergesort
+from game_simulator import GameSimulator
+from constants import ResultStats, TeamStats, PlayerStats
 
 
 @dataclass
@@ -91,10 +95,23 @@ class Season:
             teams (ArrayR[Team]): The teams played in this season.
 
         Complexity:
-            Best Case Complexity:
-            Worst Case Complexity:
+            Best Case Complexity: O(N^2), where N is the number of teams in a season, since generate_schedule has to be called.
+            Worst Case Complexity: O(N^2), where N is the number of teams in a season, since generate_schedule has to be called.
         """
-        raise NotImplementedError
+        self.teams = teams
+        
+        teamleaderboardstorage = teams
+        sortedlist = mergesort.mergesort(teamleaderboardstorage)
+        leaderboard = linked_list.LinkedList()
+        for i in range(sortedlist.__len__()):
+            leaderboard.append(sortedlist.__getitem__(i))
+        self.leaderboard = leaderboard
+
+        schedulearray = self._generate_schedule()
+        scheduleLinklist = linked_list.LinkedList()
+        for i in range(schedulearray.__len__()):
+            scheduleLinklist.append(schedulearray.__getitem__(i))
+        self.schedule = scheduleLinklist
 
     def _generate_schedule(self) -> ArrayR[ArrayR[Game]]:
         """
@@ -154,7 +171,42 @@ class Season:
             Best Case Complexity:
             Worst Case Complexity:
         """
-        raise NotImplementedError
+        for week in self.schedule:
+           for Game in week:
+                simulatedgame = GameSimulator.simulate(Game.home_team,Game.away_team)
+                
+                homegoals = simulatedgame.__getitem__(ResultStats.HOME_GOALS.value)
+                awaygoals = simulatedgame.__getitem__(ResultStats.AWAY_GOALS.value)
+                
+                if homegoals > awaygoals:
+                    Game.home_team.__setitem__(TeamStats.WINS,1)
+                    Game.home_team.__setitem__(TeamStats.GOALS_FOR,homegoals)
+                    Game.home_team.__setitem__(TeamStats.GOALS_AGAINST,awaygoals)
+                    Game.away_team.__setitem__(TeamStats.LOSSES,1)
+                    Game.away_team.__setitem__(TeamStats.GOALS_FOR,awaygoals)
+                    Game.away_team.__setitem__(TeamStats.GOALS_AGAINST,homegoals)
+                elif homegoals < awaygoals:
+                    Game.home_team.__setitem__(TeamStats.LOSSES,1)
+                    Game.home_team.__setitem__(TeamStats.GOALS_FOR,homegoals)
+                    Game.home_team.__setitem__(TeamStats.POINTS,awaygoals)
+                    Game.away_team.__setitem__(TeamStats.WINS,1)
+                    Game.away_team.__setitem__(TeamStats.GOALS_FOR,awaygoals)
+                    Game.away_team.__setitem__(TeamStats.GOALS_AGAINST,homegoals)
+                elif homegoals == awaygoals:
+                    Game.home_team.__setitem__(TeamStats.DRAWS,1)
+                    Game.home_team.__setitem__(TeamStats.GOALS_FOR,homegoals)
+                    Game.home_team.__setitem__(TeamStats.GOALS_AGAINST,awaygoals)
+                    Game.away_team.__setitem__(TeamStats.DRAWS,1)
+                    Game.away_team.__setitem__(TeamStats.GOALS_FOR,awaygoals)
+                    Game.away_team.__setitem__(TeamStats.GOALS_AGAINST,homegoals)
+        
+                goalscorers = simulatedgame.__getitem__(ResultStats.GOAL_SCORERS.value)
+
+                goalassists = simulatedgame.__getitem__(ResultStats.GOAL_ASSISTS.value)
+
+                interceptions = simulatedgame.__getitem__(ResultStats.INTERCEPTIONS.value)
+                
+                tackles = simulatedgame.__getitem__(ResultStats.TACKLES.value)
 
     def delay_week_of_games(self, orig_week: int, new_week: Union[int, None] = None) -> None:
         """
@@ -165,10 +217,14 @@ class Season:
             new_week (Union[int, None]): The new week to move the games to. If this is None, it moves the games to the end of the season.
 
         Complexity:
-            Best Case Complexity:
-            Worst Case Complexity:
+            Best Case Complexity: O(1), where the week being delayed to the end from the start of the season.
+            Worst Case Complexity: O(N), where N is the total number of weeks in the season.
         """
-        raise NotImplementedError
+        delayedweek = self.schedule.delete_at_index(orig_week - 1)
+        if new_week is None:
+            self.schedule.append(delayedweek)
+        else:
+            self.schedule.insert(new_week - 1, delayedweek)
 
     def get_next_game(self) -> Union[Generator[Game], None]:
         """
@@ -182,7 +238,9 @@ class Season:
             Best Case Complexity:
             Worst Case Complexity:
         """
-        raise NotImplementedError
+        for week in self.schedule:
+            for game in week:
+                yield game
 
     def get_leaderboard(self) -> ArrayR[ArrayR[Union[int, str]]]:
         """
@@ -215,20 +273,20 @@ class Season:
             PlayerPosition (ArrayR(Team)): The teams participating in the season.
 
         Complexity:
-            Best Case Complexity:
-            Worst Case Complexity:
+            Best Case Complexity: O(1), just returning a value
+            Worst Case Complexity: O(1), just returning a value
         """
-        raise NotImplementedError
+        return self.teams
 
     def __len__(self) -> int:
         """
         Returns the number of teams in the season.
 
         Complexity:
-            Best Case Complexity:
-            Worst Case Complexity:
+            Best Case Complexity: O(1), just returning a value
+            Worst Case Complexity: O(1), just returning a value
         """
-        raise NotImplementedError
+        return self.teams.__len__()
 
     def __str__(self) -> str:
         """

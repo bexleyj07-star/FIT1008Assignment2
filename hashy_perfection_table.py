@@ -5,6 +5,8 @@ __since__ = '22/08/2024'
 
 from data_structures.referential_array import ArrayR
 from typing import Generic, Union, TypeVar
+from constants import PlayerStats
+from data_structures import linked_list
 
 K = TypeVar('K')
 V = TypeVar('V')
@@ -35,10 +37,17 @@ class HashyPerfectionTable(Generic[K, V]):
         Hash a key for insert/retrieve/update into the hashtable.
 
         Complexity:
-        Best Case Complexity:
-        Worst Case Complexity:
+        Best Case Complexity: O(n) where n is the length of PlayerStats. (treating it as a variable not constant)
+        Worst Case Complexity: O(n) where n is the length of PlayerStats. (treating it as a variable not constant)
         """
-        raise NotImplementedError
+        listindex = linked_list.LinkedList()
+        for stat in PlayerStats:
+            listindex.append(stat.value)
+        try:
+            val = listindex.index(key)
+        except ValueError:
+            raise KeyError(f"key {key} not found in PlayerStats")
+        return val
 
     def __len__(self) -> int:
         """

@@ -57,6 +57,16 @@ class PlayerPosition(Enum):
     MIDFIELDER = "Midfielder"
     STRIKER = "Striker"
 
+class PlayerPositionInt(IntEnum):
+    """
+    Enum class to represent the soccer positions
+    Valid positions are: Striker = 0, Midfielder = 1, Defender = 2, Goalkeeper = 3
+    """
+    GOALKEEPER = 0
+    DEFENDER = 1
+    MIDFIELDER = 2
+    STRIKER = 3
+
 
 class ResultStats(Enum):
     """
